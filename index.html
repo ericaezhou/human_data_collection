@@ -1,0 +1,1193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Financial Filing Q&amp;A</title>
+<style id="base-style">
+:root{
+  --bg:#ffffff; --card:#f4f4f5; --card-head:#ececee; --border:#e4e4e7; --input-border:#d4d4d8;
+  --text:#1f2328; --muted:#6b7280; --accent:#c8613f; --link:#2563eb;
+  --error:#d92d20; --notice:#b54708;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--text);background:var(--bg);font-size:14px;line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:var(--link)}
+button{font:inherit;cursor:pointer;color:inherit}
+kbd{font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;border:1px solid var(--input-border);border-bottom-width:2px;border-radius:4px;padding:2px 5px;background:#fff}
+.muted{color:var(--muted)}
+.spacer{flex:1}
+
+/* ---------- Header ---------- */
+.topbar{height:56px;display:flex;align-items:center;gap:12px;padding:0 24px;border-bottom:1px solid var(--border);background:#fff}
+.topbar .logo{height:25px;display:block}
+.topbar .sep{width:1px;height:20px;background:var(--border)}
+.topbar .project{font-size:15px;font-weight:500}
+.btn{border:1px solid var(--input-border);background:#fff;border-radius:6px;padding:7px 14px;font-size:13px;font-weight:500}
+.btn:hover{background:#fafafa}
+.btn.icon{display:inline-flex;align-items:center;gap:7px}
+.btn.primary{background:var(--text);border-color:var(--text);color:#fff}
+.btn.primary:hover{background:#000}
+.link-btn{border:0;background:none;padding:0;color:var(--link);font-size:13px}
+.link-btn.subtle{color:var(--muted)} .link-btn.subtle:hover{color:var(--error)}
+
+/* ---------- Workspace ---------- */
+.workspace{display:grid;grid-template-columns:var(--left,1fr) 14px minmax(440px,1fr);height:calc(100vh - 56px);padding:0 16px 0 20px}
+.workspace.left-collapsed{grid-template-columns:44px 14px minmax(440px,1fr)}
+.pane{min-height:0}
+.pane-left{padding:20px 0}
+.pane-right{overflow:auto;padding:20px 6px 60px 0}
+.divider{cursor:col-resize;display:flex;align-items:center;justify-content:center}
+.divider::after{content:"";width:3px;height:36px;border-radius:3px;background:var(--input-border)}
+
+/* Instructions panel */
+.instr{background:var(--card);border-radius:4px;height:100%;display:flex;flex-direction:column;overflow:hidden}
+.instr-head{display:flex;align-items:center;gap:6px;padding:9px 14px;background:var(--card-head);font-weight:500}
+.instr-head .title{flex:1}
+.icon-btn{border:0;background:none;padding:4px;border-radius:4px;color:var(--muted);display:grid;place-items:center}
+.icon-btn:hover{background:#e0e0e3;color:var(--text)}
+.instr-body{overflow:auto;padding:4px 16px 28px}
+.instr-body h1.welcome{color:var(--accent);font-size:26px;margin:10px 0 14px;font-weight:650}
+.instr-body h2{font-size:19px;margin:22px 0 8px;font-weight:650}
+.instr-body p{margin:8px 0}
+.instr-body ul,.instr-body ol{padding-left:22px;margin:6px 0}
+.instr-body li{margin:4px 0}
+.instr-body .important{color:var(--accent);font-weight:600}
+.instr-body h3{font-size:15.5px;margin:16px 0 6px;font-weight:650}
+.instr-body table{width:100%;border-collapse:collapse;margin:10px 0 14px;font-size:13.5px;line-height:1.45}
+.instr-body th,.instr-body td{border:1px solid var(--border);padding:7px 9px;text-align:left;vertical-align:top}
+.instr-body th{background:#fafafa;font-weight:600}
+.instr-body td p{margin:0 0 6px} .instr-body td p:last-child{margin:0}
+.rail{display:none;writing-mode:vertical-rl;transform:rotate(180deg);border:0;background:var(--card);border-radius:4px;height:100%;width:100%;font-weight:500}
+.left-collapsed .instr{display:none}
+.left-collapsed .rail{display:block}
+body.popout{padding:16px}
+
+/* ---------- Form ---------- */
+.card{background:var(--card);border-radius:6px;margin-bottom:18px}
+.card-head{display:flex;align-items:center;gap:10px;padding:13px 18px;cursor:pointer;user-select:none}
+.card-head h2{font-size:15px;font-weight:500;margin:0;flex:1}
+.chev{transition:transform .2s;color:var(--muted);flex:none}
+.card.collapsed .chev{transform:rotate(180deg)}
+.card.collapsed .card-body{display:none}
+.card-body{padding:0 18px 18px}
+
+input[type=text],input[type=url],input[type=date],textarea{width:100%;font:inherit;color:var(--text);border:1px solid var(--input-border);border-radius:4px;padding:10px 12px;background:#fff;outline:none}
+input:focus,textarea:focus{border-color:var(--link);box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+.invalid,.invalid:focus{border-color:var(--error)!important;box-shadow:none!important}
+textarea{resize:vertical;min-height:50px;line-height:1.55}
+.error{color:var(--error);font-size:13px;margin:6px 0 0}
+.notice{color:var(--notice);font-size:13px;margin:6px 0 0}
+
+/* Category radios */
+.opts{display:flex;flex-direction:column;gap:14px;padding:2px 0 4px}
+.opt{display:flex;align-items:center;gap:10px;cursor:pointer}
+.opt input{margin:0;width:16px;height:16px;accent-color:var(--text)}
+.opt.disabled{cursor:not-allowed;color:#a1a1aa}
+.quota{font-size:12.5px;color:var(--notice)}
+.opt.disabled .quota{color:#a1a1aa}
+.help{position:relative;display:inline-grid;place-items:center;width:15px;height:15px;border:1.3px solid #9ca3af;border-radius:50%;font-size:10px;font-weight:600;color:#6b7280;cursor:pointer;outline:none}
+.help:hover,.help.show{border-color:var(--text);color:var(--text)}
+.help:focus-visible{box-shadow:0 0 0 3px rgba(37,99,235,.25)}
+.help .tip{display:none;position:absolute;left:24px;top:-9px;width:300px;background:#1f2328;color:#fff;font-size:12.5px;font-weight:400;line-height:1.5;padding:8px 11px;border-radius:6px;z-index:20;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.help.show .tip{display:block;cursor:default}
+
+/* Documents */
+.doc{background:#fff;border:1px solid var(--border);border-radius:6px;padding:12px 14px 14px;margin-bottom:10px}
+.doc-head{display:flex;align-items:center;margin-bottom:10px}
+.doc-label{flex:1;font-weight:500;font-size:13.5px}
+.row2{display:grid;grid-template-columns:2fr 1fr;gap:10px;margin-bottom:10px}
+.fld{display:flex;flex-direction:column;gap:4px}
+.fld>span{font-size:12.5px;color:var(--muted)}
+.fld input{padding:8px 10px}
+.dropzone{border:1.5px dashed #a1a1aa;border-radius:4px;padding:14px;text-align:center;color:#52525b;font-size:13px;cursor:pointer;background:#fff}
+.dropzone:hover,.dropzone.over{border-color:var(--link);background:#f8fafc}
+.dropzone .hint{font-size:11.5px;color:var(--muted)}
+.dropzone.invalid{border-color:var(--error)}
+.file-row{display:flex;align-items:center;gap:10px;border:1px solid var(--border);border-radius:4px;padding:8px 10px;font-size:13px;background:#fafafa}
+.pdf-ico{font:700 10px/1 sans-serif;color:#fff;background:#dc2626;border-radius:3px;padding:4px 5px}
+.fname{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.add-doc{border:0;background:none;padding:2px 0;color:var(--link);font-size:13.5px;font-weight:500}
+.add-doc:hover{text-decoration:underline}
+
+/* Citations */
+.cite-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px;font-size:12.5px;color:var(--muted)}
+.cite-chip{border:1px solid var(--input-border);background:#fff;border-radius:4px;padding:3px 9px;font-size:12.5px;transition:transform .12s, box-shadow .12s, border-color .2s}
+.cite-chip b{color:var(--link);font-weight:600;margin-right:4px}
+.cite-chip:hover{border-color:var(--link)}
+.cite-chip.press{transform:scale(.93);border-color:var(--link);box-shadow:0 0 0 3px rgba(37,99,235,.18)}
+
+/* Submit */
+.submit-bar{display:flex;align-items:center;gap:14px;justify-content:flex-end;padding:4px 0 8px}
+.submit-bar .btn{padding:10px 28px;font-size:14px}
+.submit-bar .error{margin:0}
+
+/* ---------- Collection progress drawer ---------- */
+.backdrop{position:fixed;inset:0;background:rgba(17,24,39,.18);opacity:0;pointer-events:none;transition:opacity .25s;z-index:690}
+.backdrop.open{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;height:100vh;width:420px;max-width:100vw;background:#fff;box-shadow:-12px 0 32px rgba(0,0,0,.12);transform:translateX(100%);transition:transform .3s ease;z-index:700;display:flex;flex-direction:column}
+.drawer.open{transform:none}
+.drawer-head{display:flex;align-items:center;gap:10px;padding:22px 24px 4px}
+.drawer-head h3{margin:0;font-size:18px;font-weight:600;flex:1}
+.drawer-body{overflow:auto;padding:0 24px 20px;flex:1}
+.cov-tabs{display:flex;gap:4px;margin:18px 0}
+.cov-tab{border:0;background:none;border-radius:999px;padding:6px 14px;font-size:13.5px;color:var(--muted)}
+.cov-tab:hover{color:var(--text)}
+.cov-tab.active{background:var(--card);color:var(--text);font-weight:500}
+.cov-cat{padding-bottom:16px;border-bottom:1px solid var(--border);margin-bottom:12px}
+.cov-cat-head{display:flex;justify-content:space-between;font-size:14px;margin-bottom:8px}
+.cov-label{font-size:14px;margin:0 0 4px}
+.cov{padding:8px 0}
+.cov-head{display:flex;width:100%;border:0;background:none;padding:0;text-align:left;font-size:14px;align-items:center;gap:6px}
+.cov-name{flex:1}
+.cov-head .caret{color:var(--muted);transition:transform .2s;flex:none}
+.cov.expanded .caret{transform:rotate(180deg)}
+.cov-status{font-size:12.5px;color:var(--muted)}
+.cov-status.high{color:#2f7d4f} .cov-status.open{color:#9a6b00} .cov-status.almost{color:#c0392b}
+.cov-row{display:flex;align-items:center;gap:10px;margin-top:6px}
+.cov-bar{flex:1;height:7px;border-radius:99px;background:#f1f1f2;overflow:hidden}
+.cov-bar.big{height:8px}
+.cov-bar i{display:block;height:100%;border-radius:99px}
+.cov-bar i.cat{background:var(--accent)} .cov-bar i.high{background:#3f9a63} .cov-bar i.open{background:#e3b23c} .cov-bar i.almost{background:#e0604f} .cov-bar i.full{background:#cbd5e1}
+.cov-pct{font-size:12px;color:var(--muted);min-width:32px;text-align:right;font-variant-numeric:tabular-nums}
+.cov-empty{font-size:13px;color:var(--muted);padding:8px 0}
+.cov-toggle{display:flex;align-items:center;gap:10px;margin:14px 0;font-size:13.5px;cursor:pointer}
+.cov-toggle input{width:16px;height:16px;margin:0;accent-color:var(--text)}
+.cov-note{background:#f7f7f8;border-radius:6px;padding:12px 14px;font-size:13px;color:#3f3f46}
+.cov-help{display:none;margin-top:10px;border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+.cov.expanded .cov-help{display:block}
+.cov-help h4{margin:0 0 4px;font-size:13.5px;font-weight:600}
+.cov-help p{margin:0 0 10px;font-size:12.5px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--input-border);background:#fff;border-radius:999px;padding:4px 11px;font-size:12.5px}
+.chip:hover{background:#fafafa}
+.chip svg{color:var(--muted)}
+.edgar-btn{display:flex;justify-content:center;align-items:center;gap:8px;border:1px solid var(--input-border);border-radius:999px;padding:8px;font-size:13px;color:var(--text);text-decoration:none}
+.edgar-btn:hover{background:#fafafa}
+.cov-help details{margin-top:10px;font-size:12.5px}
+.cov-help summary{cursor:pointer;color:var(--text)}
+.cov-help details ul{margin:6px 0 0;padding-left:18px}
+
+/* ---------- Modal ---------- */
+.modal{position:fixed;inset:0;background:rgba(17,24,39,.45);display:none;align-items:center;justify-content:center;z-index:800;padding:24px}
+.modal.open{display:flex}
+.modal-card{background:#fff;border-radius:10px;width:min(720px,100%);max-height:calc(100vh - 48px);overflow:auto;padding:22px 24px}
+.modal-card h3{margin:0 0 4px;font-size:18px}
+.data-head{display:flex;align-items:center;justify-content:space-between;margin:14px 0 6px;font-size:13px;font-weight:500}
+pre.json{background:#0f172a;color:#e2e8f0;border-radius:6px;padding:12px 14px;font-size:12px;line-height:1.5;max-height:42vh;overflow:auto;white-space:pre-wrap;word-break:break-word}
+pre.json .k{color:#93c5fd} pre.json .s{color:#fde68a} pre.json .n{color:#86efac}
+.modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
+
+/* ---------- Guided walkthrough ---------- */
+#tour[hidden]{display:none}
+#tour-shade{position:fixed;inset:0;z-index:900;background:transparent;transition:background .25s}
+#tour-shade.dim{background:rgba(17,24,39,.55)}
+#tour-spot{position:fixed;z-index:901;border-radius:10px;pointer-events:none;box-shadow:0 0 0 9999px rgba(17,24,39,.55);outline:2px solid #fff;transition:top .25s ease,left .25s ease,width .25s ease,height .25s ease,opacity .2s}
+#tour-card{position:fixed;z-index:902;width:340px;background:#fff;border-radius:10px;box-shadow:0 18px 48px rgba(0,0,0,.28);padding:16px 18px 14px;transition:top .3s ease,left .3s ease}
+.tour-x{position:absolute;top:8px;right:10px;border:0;background:none;font-size:20px;color:var(--muted);line-height:1;padding:4px}
+.tour-meta{font-size:12px;color:var(--muted)}
+.tour-bar{height:3px;background:var(--card);border-radius:3px;margin:8px 0 10px;overflow:hidden}
+.tour-bar i{display:block;height:100%;background:var(--text);transition:width .3s}
+#tour-card h3{margin:0 0 6px;font-size:16px}
+.tour-body{font-size:13.5px;color:#3f3f46}
+.tour-body p{margin:6px 0}
+.tour-body ul{margin:6px 0;padding-left:18px}
+.tour-actions{display:flex;align-items:center;gap:8px;margin-top:14px}
+.tour-actions .btn{padding:6px 14px}
+
+@media (max-width:900px){
+  .workspace{display:block;height:auto;padding:0 12px}
+  .pane-left .instr{height:auto;max-height:60vh}
+  .divider{display:none}
+  .pane-right{overflow:visible}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <img class="logo" src="assets/surge-logo.png" alt="Surge AI">
+  <span class="sep"></span>
+  <span class="project">Financial Filing Q&amp;A</span>
+  <span class="spacer"></span>
+  <button class="btn icon" id="coverage-btn" type="button">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>
+    Collection progress
+  </button>
+  <button class="btn" id="tour-btn" type="button">Walkthrough</button>
+</header>
+
+<main class="workspace" id="workspace">
+  <!-- LEFT: Instructions (worker-facing copy, verbatim) -->
+  <section class="pane pane-left">
+    <button class="rail" id="rail" type="button">Instructions</button>
+    <div class="instr" id="instructions-panel">
+      <div class="instr-head">
+        <span class="title">Instructions</span>
+        <button class="icon-btn" id="popout-btn" type="button" title="Open in new window" aria-label="Open instructions in new window">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
+        </button>
+        <button class="icon-btn" id="collapse-btn" type="button" title="Collapse" aria-label="Collapse instructions">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
+        </button>
+      </div>
+      <div class="instr-body" id="instr-content">
+        <h1 class="welcome">Welcome to Financial Filing Q&amp;A!</h1>
+
+        <h2>Project Overview</h2>
+        <p>You will submit human-written prompts and answers on publicly available financial filing to help improve AI models’ reasoning. This project is best suited for those proficient in written English and have relevant financial knowledge.</p>
+        <p>Your task is to find publicly available financial filing documents, ask a factual question about it, and write an accurate answer along with supporting evidence. <span class="important">Please read the following instructions and examples carefully before getting started.</span></p>
+
+        <h2>Step 1: Select a Question Category</h2>
+        <p>Choose one available category based on the type of question you plan to ask:</p>
+        <table>
+          <thead><tr><th>Category</th><th># of Document Needed</th><th>Question Requirement</th></tr></thead>
+          <tbody>
+            <tr><td>A</td><td>1</td><td>Simple question that the answer can be easily found in a single document.</td></tr>
+            <tr><td>B</td><td>1</td><td>Hard question that the answer requires using multiple paragraphs, inferring, or computing numbers not easily available in a single document.</td></tr>
+            <tr><td>C</td><td>2-40</td><td>Hard questions that the answer relies on information from multiple documents.</td></tr>
+          </tbody>
+        </table>
+
+        <h2>Step 2: Find and Upload Documents</h2>
+        <p>Search for publicly available financial filing using the <a href="https://www.sec.gov/edgar/searchedgar/companysearch" target="_blank" rel="noopener">SEC</a>. You’re recommended to search by the company’s CIK (e.g., 927628 for Capital One) rather than by name, since searching by name can return many similar results. You can use this <a href="https://www.sec.gov/files/company_tickers.json" target="_blank" rel="noopener">directory</a> to find corresponding CIK.</p>
+        <p>The document you select must meet all following requirements:</p>
+        <ul>
+          <li>10-K or 10-Q reports</li>
+          <li>Filed on or after October 1, 2023 (this corresponds to the Filing Date on SEC)</li>
+          <li>Contains information necessary to answer your question</li>
+        </ul>
+        <p>To download the document as PDF:</p>
+        <ol>
+          <li>Click “Menu” on the SEC page with 10-Q/10-K</li>
+          <li>Click “Open as HTML”</li>
+          <li>Copy the URL of the HTML report; this corresponds to the SEC filing url</li>
+          <li>Use your browser's Print function, select “Save as PDF” as the destination</li>
+        </ol>
+        <p>This <a href="https://youtu.be/ligGVn3Eq10" target="_blank" rel="noopener">short video guide</a> walks you through this process (highly recommend watching!)</p>
+        <p>For each document used, you will input the following information on the platform:</p>
+        <table>
+          <thead><tr><th>Field</th><th>What to Input</th></tr></thead>
+          <tbody>
+            <tr><td>SEC filing URL</td><td>The URL of the HTML report you copied</td></tr>
+            <tr><td>Filing date</td><td>The date the report was filed (not the reporting period)</td></tr>
+            <tr><td>Document Upload</td><td>The PDF(s) you saved</td></tr>
+          </tbody>
+        </table>
+
+        <h2>Step 3: Write Your Question</h2>
+        <p>Write one clear question in English that:</p>
+        <ul>
+          <li>Meets the requirement of your selected category</li>
+          <li>Asks for factual information that can be verified using all uploaded document(s)</li>
+          <li>Specifies the company name, reporting period, and terminology where applicable</li>
+          <li>Avoids subjective opinions unless the document explicitly states so</li>
+          <li>Does not contain any personally identifiable information (PII)</li>
+        </ul>
+        <p>Below are examples of “Accepted” and “Rejected” questions by category</p>
+        <table>
+          <thead><tr><th>Category</th><th>Accepted Question</th><th>Rejected Question</th><th>Reject Reason</th></tr></thead>
+          <tbody>
+            <tr><td>A</td>
+              <td>What was the net charge-off rate for Capital One’s domestic credit cards in 2024?</td>
+              <td><p>[1] Is Capital One’s domestic credit cards portfolio risky?</p><p>[2] What was the net charge-off rate for Capital One?</p></td>
+              <td><p>[1] Subjective rather than factual information</p><p>[2] Ambiguous portfolio and reporting period</p></td></tr>
+            <tr><td>B</td>
+              <td>What percentage of Alphabet’s operating income growth from 2024 to 2025 can be attributed to Google Cloud?</td>
+              <td><p>[1] What was Google Cloud’s operating income in 2025?</p><p>[2] As Alphabet invests more in AI, how will Google Cloud’s income grow in 2026?</p></td>
+              <td><p>[1] Too simple and can be answered directly. Should be Category A</p><p>[2] Involves forecasting beyond the document</p></td></tr>
+            <tr><td>C</td>
+              <td><p>What was the difference in net sales growth rate from 2023 to 2024 for Costco and Walmart?</p><p>(Assume you upload Costco and Walmart’s documents)</p></td>
+              <td><p>[1] How did Costco’s net sales change from 2023 to 2024?</p><p>[2] How does Costco’s net sales growth in 2024 compare to the whole retail industry?</p></td>
+              <td><p>[1] Walmart’s filing is irrelevant. Every uploaded document must contribute to the answer</p><p>[2] Documents uploaded are not enough to answer</p></td></tr>
+          </tbody>
+        </table>
+        <p>We encourage you to explore diverse financial topics, such as credit risk, revenue, inventory management, etc. <span class="important">DO NOT submit repetitive questions and simply replace the company name or reporting periods. Thoughtful submissions are much more likely to be accepted.</span></p>
+
+        <h2>Step 4: Write Your Answer and Supporting Facts</h2>
+        <h3>Your Answer</h3>
+        <p>Write an answer to the question in English that:</p>
+        <ul>
+          <li>Is accurate and original (written by you individually without AI assistance)</li>
+          <li>Can be supported entirely by the uploaded document(s)</li>
+          <li>Does not contain PII</li>
+        </ul>
+        <h3>Supporting Facts</h3>
+        <p>Provide all facts and calculations that can independently back your answer. <span class="important">The evaluator should be able to assess the model output using just your answer and supporting facts, without having to read the original financial filings.</span></p>
+        <p>Your supporting facts should:</p>
+        <ul>
+          <li>Include all relevant information (texts, figures, tables, etc.) of the document and clearly label their corresponding page number</li>
+          <li>Show the logical reasoning and calculation steps where applicable</li>
+          <li>Use the platform’s one-click citation feature at the end of each statement</li>
+        </ul>
+        <p>Below are examples of accepted answers and supporting facts to questions listed in Step 3:</p>
+        <table>
+          <thead><tr><th>Category</th><th>Question</th><th>Answer</th><th>Supporting Facts</th></tr></thead>
+          <tbody>
+            <tr><td>A</td>
+              <td>What was the net charge-off rate for Capital One’s domestic credit cards in 2024?</td>
+              <td>5.91%</td>
+              <td>Page 105 of Capital One’s 2024 10-K says the net charge-off rate for Capital One’s domestic credit cards in 2024 was 5.91%. [1]</td></tr>
+            <tr><td>B</td>
+              <td>What percentage of Alphabet’s operating income growth from 2024 to 2025 can be attributed to Google Cloud?</td>
+              <td>46.84% (rounded)</td>
+              <td><p>Page 36 of Alphabet’s 2025 10-K says Google Cloud’s operating income grew from $6,112M to $13,910M, while total operating income grew from $112,390M to $129,039M. [1]</p><p>(13,910 – 6,112) / (129,039 – 112,390) = 46.84% (rounded to two decimal places)</p></td></tr>
+            <tr><td>C</td>
+              <td><p>What was the difference in net sales growth rate from 2023 to 2024 for Costco and Walmart?</p><p>[1] Costco file<br>[2] Walmart file</p></td>
+              <td>1.06% (rounded)</td>
+              <td><p>Page 36 of Costco’s 2024 10-K says that 2023 net sales is $237,710M, 2024 net sales is $249,625M. [1] Page 54 of Walmart’s 2024 10-K says that 2023 net sales is $605,881M, 2024 net sales is $642,637M. [2]</p><p>Costco growth rate: (249,625 – 237,710) / 237,710 = 5.01%<br>Walmart growth rate: (642,637 – 605,881) / 605,881 = 6.07%</p><p>6.07% – 5.01% = 1.06%</p></td></tr>
+          </tbody>
+        </table>
+
+        <h2>Step 5: Review and Submit</h2>
+        <p>Before submitting, please confirm that your:</p>
+        <ul>
+          <li>Question is factual and matches the category you select</li>
+          <li>Answer is accurate and original</li>
+          <li>Supporting facts can independently back your answer, and properly reference all uploaded document(s)</li>
+          <li>Documents are eligible 10-K / 10-Q SEC filings dated on October 1, 2023 or after</li>
+        </ul>
+        <p>After you submit, your submission will be peer-reviewed to decide whether it’s accepted. Feel free to contribute as many as you like while the quota remains. Thank you for the contributions!</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider" id="divider" aria-hidden="true"></div>
+
+  <!-- RIGHT: Task form -->
+  <section class="pane pane-right" id="form-pane">
+    <section class="card" id="sec-category">
+      <header class="card-head"><h2>Which category does your prompt fall into?</h2>
+        <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 15l6-6 6 6"/></svg></header>
+      <div class="card-body">
+        <div class="opts" id="category-opts" role="radiogroup" aria-label="Question category"></div>
+        <div id="category-msgs"></div>
+      </div>
+    </section>
+
+    <section class="card" id="sec-docs">
+      <header class="card-head"><h2>Add your documents</h2>
+        <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 15l6-6 6 6"/></svg></header>
+      <div class="card-body">
+        <div id="doc-list"></div>
+        <button type="button" class="add-doc" id="add-doc">+ Add document</button>
+      </div>
+    </section>
+
+    <section class="card" id="sec-prompt">
+      <header class="card-head"><h2>Write your prompt here</h2>
+        <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 15l6-6 6 6"/></svg></header>
+      <div class="card-body">
+        <textarea id="prompt" rows="2"></textarea>
+        <div id="prompt-msgs"></div>
+      </div>
+    </section>
+
+    <section class="card" id="sec-answer">
+      <header class="card-head"><h2>Write your answer here</h2>
+        <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 15l6-6 6 6"/></svg></header>
+      <div class="card-body">
+        <textarea id="answer" rows="2"></textarea>
+        <div id="answer-msgs"></div>
+      </div>
+    </section>
+
+    <section class="card" id="sec-facts">
+      <header class="card-head"><h2>Write your supporting facts here</h2>
+        <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 15l6-6 6 6"/></svg></header>
+      <div class="card-body">
+        <div class="cite-bar" id="cite-bar"></div>
+        <textarea id="facts" rows="4"></textarea>
+        <div id="facts-msgs"></div>
+      </div>
+    </section>
+
+    <div class="submit-bar" id="submit-bar">
+      <p class="error" id="submit-msg" hidden>Please fix the errors above before submitting.</p>
+      <button class="btn primary" id="submit-btn" type="button">Submit</button>
+    </div>
+  </section>
+</main>
+
+<!-- Collection progress slide-in -->
+<div class="backdrop" id="backdrop"></div>
+<aside class="drawer" id="coverage" aria-hidden="true" aria-label="Collection progress">
+  <div class="drawer-head"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg><h3>Collection progress</h3><button class="icon-btn" id="coverage-close" type="button" aria-label="Close">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="drawer-body">
+    <div class="cov-tabs" id="cov-tabs" role="tablist"></div>
+    <div id="coverage-list"></div>
+    <label class="cov-toggle"><input type="checkbox" id="cov-show-reached"> Show industries that have reached their targets</label>
+    <div class="cov-note">Submissions in <b>High priority</b> industries have the best chance of being accepted. You may still choose other industries or combine filings across industries for Category C.</div>
+  </div>
+</aside>
+
+<!-- Submit modal -->
+<div class="modal" id="modal" aria-hidden="true"><div class="modal-card" role="dialog" aria-modal="true" id="modal-content"></div></div>
+
+<!-- Guided walkthrough layer -->
+<div id="tour" hidden>
+  <div id="tour-shade"></div>
+  <div id="tour-spot"></div>
+  <div id="tour-card" role="dialog" aria-live="polite"></div>
+</div>
+
+<script>
+/* =========================================================
+   CONFIG / MOCK DATA
+   ========================================================= */
+const ELIGIBLE_FROM = '2023-10-01';
+const FEW_LEFT = 3;          // category shows "Only N left" when remaining <= this
+const MAX_DOCS_C = 40;       // Category C: 2-40 documents
+const HIGH_PRIORITY = 0.4;   // industry is "High priority" (green) below 40% of its target
+const ALMOST_FULL = 0.75;    // industry is "Almost full" (red) at 75% or more of its target
+const SHOW_PERCENT = false;  // true = show % complete next to bars; false = bars + status only
+
+// cells: per question category, [target, submitted] for that industry
+const INDUSTRIES = [
+  { id:'tech', name:'Technology', cells:{ A:[5,5], B:[7,7], C:[8,7] },
+    companies:['Alphabet','Apple','Microsoft','NVIDIA','Meta Platforms','Adobe','Cisco','Salesforce'],
+    sic:[[3571,'Electronic computers'],[3674,'Semiconductors & related devices'],[7370,'Computer programming & data processing'],[7372,'Prepackaged software']] },
+  { id:'fin', name:'Financial Services', cells:{ A:[5,4], B:[7,6], C:[8,4] },
+    companies:['JPMorgan Chase','Bank of America','Capital One','Citigroup','Wells Fargo','Goldman Sachs','Morgan Stanley','American Express'],
+    sic:[[6021,'National commercial banks'],[6211,'Security brokers & dealers'],[6141,'Personal credit institutions'],[6311,'Life insurance']] },
+  { id:'health', name:'Healthcare', cells:{ A:[4,1], B:[5,2], C:[6,1] },
+    companies:['Pfizer','Moderna','Johnson & Johnson','Merck','AbbVie','Eli Lilly','UnitedHealth Group','Abbott'],
+    sic:[[2834,'Pharmaceutical preparations'],[3841,'Surgical & medical instruments'],[6324,'Hospital & medical service plans']] },
+  { id:'consumer', name:'Consumer & Retail', cells:{ A:[4,2], B:[5,3], C:[6,3] },
+    companies:['Walmart','Costco','Coca-Cola','Target','Home Depot','Procter & Gamble','PepsiCo','Nike'],
+    sic:[[5331,'Variety stores'],[5411,'Grocery stores'],[2080,'Beverages']] },
+  { id:'energy', name:'Energy', cells:{ A:[4,1], B:[5,1], C:[6,0] },
+    companies:['ExxonMobil','Chevron','ConocoPhillips','Occidental Petroleum','EOG Resources','Phillips 66'],
+    sic:[[1311,'Crude petroleum & natural gas'],[2911,'Petroleum refining'],[1381,'Drilling oil & gas wells']] },
+  { id:'industrials', name:'Industrials', cells:{ A:[3,2], B:[6,3], C:[6,2] },
+    companies:['Boeing','Caterpillar','GE Aerospace','Honeywell','Deere','Lockheed Martin','UPS'],
+    sic:[[3721,'Aircraft'],[3724,'Aircraft engines & engine parts'],[3531,'Construction machinery']] },
+];
+const CATEGORIES = [
+  { id:'A', desc:'Simple question that the answer can be easily found in a single document.' },
+  { id:'B', desc:'Hard question that the answer requires using multiple paragraphs, inferring, or computing numbers not easily available in a single document.' },
+  { id:'C', desc:'Hard questions that the answer relies on information from multiple documents.' },
+];
+// Category totals are the sum of their industry cells
+CATEGORIES.forEach(c => {
+  c.target = INDUSTRIES.reduce((n, i) => n + i.cells[c.id][0], 0);
+  c.filled = INDUSTRIES.reduce((n, i) => n + Math.min(...i.cells[c.id]), 0);
+});
+// Mock of the backend: company lookup by SEC CIK -> [ticker (label only), industry, fiscal year-end MMDD if not Dec 31]
+const COMPANIES = {
+  '1652044':['GOOGL','tech'], '320193':['AAPL','tech','0928'], '789019':['MSFT','tech','0630'], '1045810':['NVDA','tech','0126'],
+  '1326801':['META','tech'], '796343':['ADBE','tech','1129'], '858877':['CSCO','tech','0726'], '1108524':['CRM','tech','0131'],
+  '19617':['JPM','fin'], '70858':['BAC','fin'], '927628':['COF','fin'], '831001':['C','fin'], '72971':['WFC','fin'], '886982':['GS','fin'],
+  '895421':['MS','fin'], '4962':['AXP','fin'], '78003':['PFE','health'], '1682852':['MRNA','health'], '200406':['JNJ','health'],
+  '310158':['MRK','health'], '1551152':['ABBV','health'], '59478':['LLY','health'], '731766':['UNH','health'], '1800':['ABT','health'],
+  '104169':['WMT','consumer','0131'], '909832':['COST','consumer','0831'], '21344':['KO','consumer'], '27419':['TGT','consumer','0201'],
+  '354950':['HD','consumer','0202'], '80424':['PG','consumer','0630'], '77476':['PEP','consumer'], '320187':['NKE','consumer','0531'],
+  '1018724':['AMZN','consumer'], '34088':['XOM','energy'], '2115436':['XOM','energy'], '93410':['CVX','energy'], '1163165':['COP','energy'],
+  '797468':['OXY','energy'], '821189':['EOG','energy'], '1534701':['PSX','energy'], '12927':['BA','industrials'],
+  '18230':['CAT','industrials'], '40545':['GE','industrials'], '773840':['HON','industrials'], '315189':['DE','industrials','1031'],
+  '936468':['LMT','industrials'], '1090727':['UPS','industrials'] };
+const COLLECTOR_ID = 'W-00427';   // logged-in worker (mock)
+// Mock of the backend: form type by accession number. Snapshot of SEC EDGAR (10-K/10-Q filed on or after Oct 1, 2023)
+// for the companies above; other filings fall back to parsing the period-end date in the URL.
+const FILING_FORMS = {};
+`
+  000000496224000013 000000496225000016 000000496226000080 000001292724000010 000001292725000015 000001823024000009 000001823025000008
+  000001823026000008 000002134424000009 000002134425000011 000002741924000032 000002741925000018 000002741926000016 000004054524000027
+  000004054525000015 000004054526000008 000005947824000065 000005947825000067 000005947826000013 000007085826000157 000007297126000133
+  000007747624000008 000007747625000007 000007747626000007 000007800324000039 000007800325000054 000007800326000026 000008042424000083
+  000008042425000076 000008042426000103 000009341024000013 000009341025000009 000009341026000078 000010416924000056 000010416925000021
+  000010416926000055 000020040624000013 000020040625000038 000020040626000016 000031015826000063 000032018724000044 000032018725000047
+  000032018726000088 000032019323000106 000032019324000123 000032019325000079 000032019326000026 000035495024000062 000035495025000085
+  000073176624000081 000073176625000063 000073176626000062 000077384024000014 000077384025000010 000077384026000013 000079634324000006
+  000079634325000004 000079634326000003 000079746824000034 000079746825000029 000082118924000011 000082118925000011 000082118926000054
+  000083100126000011 000085887724000017 000085887725000111 000085887726000132 000088698226000091 000089542126000086 000090983223000042
+  000090983224000049 000090983225000101 000090983226000093 000092762824000094 000092762825000092 000092762826000024 000093646824000010
+  000093646825000009 000095017024087843 000095017025100235 000101872424000008 000101872425000004 000101872426000004 000104581024000029
+  000104581025000023 000104581026000021 000109072724000008 000109072725000019 000110465925122321 000110852424000005 000110852425000006
+  000110852426000060 000116316524000010 000116316525000012 000116316526000009 000119312526323660 000132680125000017 000153470124000078
+  000153470125000074 000153470126000006 000155115224000011 000155115225000020 000155115226000008 000155837023019812 000155837024016169
+  000162828024005348 000162828024006850 000162828025007110 000162828025007732 000162828026003942 000162828026004195 000162828026004357
+  000162828026008131 000162828026008432 000162828026009059 000162828026010047 000162828026010185 000162828026019436 000165204424000022
+  000165204425000014 000165204426000018 000168285224000015 000168285225000022 000168285226000033
+`.trim().split(/\s+/).forEach(a => FILING_FORMS[a] = '10-K');
+`
+  000000496223000038 000000496224000031 000000496224000052 000000496224000068 000000496225000045 000000496225000083 000000496225000222
+  000000496226000192 000000496226000322 000000496226000409 000001292723000062 000001292724000025 000001292724000055 000001292724000082
+  000001292725000031 000001292725000062 000001823023000056 000001823024000020 000001823024000045 000001823024000053 000001823025000016
+  000001823025000040 000001823025000048 000001823026000021 000001823026000046 000001823026000057 000002134423000060 000002134424000017
+  000002134424000044 000002134424000060 000002134425000029 000002134425000061 000002741923000052 000002741924000129 000002741924000152
+  000002741924000179 000002741925000101 000002741925000118 000002741925000126 000002741926000022 000002741926000042 000002741926000053
+  000003408826000093 000004054523000238 000004054524000113 000004054524000176 000004054524000200 000004054525000062 000004054525000111
+  000004054525000132 000004054526000027 000004054526000049 000004054526000064 000005947823000284 000005947824000118 000005947824000187
+  000005947824000245 000005947825000132 000005947825000204 000005947825000254 000005947826000045 000005947826000081 000005947826000108
+  000007085826000249 000007085826000394 000007085826000548 000007297126000217 000007297126000302 000007297126000327 000007747623000058
+  000007747624000017 000007747624000042 000007747624000052 000007747625000019 000007747625000044 000007747625000053 000007747626000017
+  000007747626000035 000007747626000048 000007800323000115 000007800324000107 000007800324000166 000007800324000191 000007800325000114
+  000007800325000138 000007800325000150 000007800326000054 000007800326000095 000007800326000127 000008042423000103 000008042424000018
+  000008042424000051 000008042424000113 000008042425000013 000008042425000037 000008042425000245 000008042426000011 000008042426000060
+  000008042426000256 000009341023000088 000009341024000021 000009341024000040 000009341024000059 000009341025000019 000009341025000062
+  000009341025000108 000009341026000113 000009341026000167 000009341026000200 000010416923000132 000010416924000105 000010416924000141
+  000010416924000178 000010416925000090 000010416925000137 000010416925000191 000010416926000102 000010416926000154 000020040623000102
+  000020040624000049 000020040624000075 000020040624000096 000020040625000119 000020040625000178 000020040625000209 000020040626000087
+  000020040626000153 000020040626000197 000031015825000014 000031015825000059 000031015826000212 000031015826000248 000032018723000052
+  000032018724000004 000032018724000019 000032018724000065 000032018725000004 000032018725000016 000032018725000097 000032018725000151
+  000032018726000037 000032018726000193 000032019324000006 000032019324000069 000032019324000081 000032019325000008 000032019325000057
+  000032019325000073 000032019326000006 000032019326000013 000032019326000020 000035495023000240 000035495024000152 000035495024000201
+  000035495024000240 000035495025000165 000035495025000217 000073176623000064 000073176624000155 000073176624000262 000073176624000323
+  000073176625000131 000073176625000236 000073176625000305 000073176626000127 000073176626000197 000073176626000266 000077384023000085
+  000077384024000051 000077384024000082 000077384024000099 000077384025000037 000077384025000064 000077384025000105 000077384026000057
+  000077384026000124 000077384026000143 000079634324000065 000079634324000150 000079634324000208 000079634325000059 000079634325000073
+  000079634325000107 000079634326000056 000079634326000112 000079634326000156 000079746823000092 000079746824000095 000079746824000136
+  000079746824000164 000079746825000076 000079746825000111 000082118923000051 000082118924000021 000082118924000031 000082118924000049
+  000082118925000022 000082118925000070 000082118925000131 000082118926000104 000082118926000149 000082118926000227 000083100126000019
+  000083100126000045 000083100126000056 000085887723000031 000085887724000003 000085887724000007 000085887724000030 000085887725000007
+  000085887725000033 000085887725000171 000085887726000021 000085887726000078 000085887726000185 000088698226000118 000088698226000297
+  000088698226000532 000089542126000121 000089542126000212 000089542126000293 000090983223000065 000090983224000017 000090983224000029
+  000090983224000079 000090983225000015 000090983225000033 000090983225000169 000090983226000029 000090983226000051 000092762823000296
+  000092762824000174 000092762824000264 000092762824000306 000092762825000141 000092762825000247 000092762825000276 000092762826000048
+  000092762826000089 000092762826000152 000093646823000123 000093646824000052 000093646824000095 000093646824000110 000093646825000035
+  000095017023054855 000095017024008814 000095017024048288 000095017024118967 000095017025010491 000095017025061046 000101872423000018
+  000101872424000083 000101872424000130 000101872424000161 000101872425000036 000101872425000086 000101872425000123 000101872426000014
+  000101872426000026 000101872426000040 000104581023000227 000104581024000124 000104581024000264 000104581024000316 000104581025000116
+  000104581025000209 000104581025000230 000104581026000052 000104581026000075 000109072723000054 000109072724000028 000109072724000045
+  000109072724000064 000109072725000049 000109072725000064 000110465926020158 000110465926067311 000110465926102213 000110852423000048
+  000110852424000009 000110852424000022 000110852424000034 000110852425000030 000110852425000088 000110852425000238 000110852426000127
+  000110852426000190 000116316523000031 000116316524000023 000116316524000037 000116316524000052 000116316525000025 000116316525000042
+  000116316525000058 000116316526000018 000116316526000032 000116316526000045 000119312525256321 000119312526027207 000119312526191507
+  000119312526436133 000132680124000069 000132680124000081 000132680125000054 000153470123000148 000153470124000104 000153470124000132
+  000153470124000166 000153470125000094 000153470125000137 000153470125000155 000153470126000022 000153470126000032 000153470126000037
+  000155115223000045 000155115224000020 000155115224000031 000155115224000040 000155115225000029 000155115225000040 000155115225000049
+  000155115226000017 000155115226000026 000155115226000037 000155837024002149 000155837024008770 000155837024012529 000155837025001714
+  000155837025008218 000155837025011789 000162828023035957 000162828023036717 000162828024020011 000162828024020283 000162828024033740
+  000162828024034715 000162828024044602 000162828024045689 000162828025021090 000162828025021834 000162828025035565 000162828025036720
+  000162828025036791 000162828025045693 000162828025046054 000162828025047023 000162828025047131 000162828025047240 000162828025049661
+  000162828025051071 000162828025053868 000162828026026458 000162828026026836 000162828026028357 000162828026028526 000162828026028802
+  000162828026029344 000162828026029802 000162828026030584 000162828026031154 000162828026038247 000162828026049411 000162828026050038
+  000162828026050134 000162828026050503 000162828026050705 000162828026053249 000162828026053388 000162828026054343 000162828026058715
+  000162828026066773 000162828026066928 000162828026067508 000162828026067844 000162828026069523 000162828026070154 000162828026070246
+  000162828026072198 000162828026075287 000165204423000094 000165204424000053 000165204424000079 000165204424000118 000165204425000043
+  000165204425000062 000165204425000091 000165204426000048 000165204426000071 000165204426000084 000168285223000042 000168285224000027
+  000168285224000046 000168285224000060 000168285225000034 000168285225000044 000168285225000075 000168285226000060 000168285226000150
+  000168285226000197 000211543626000020
+`.trim().split(/\s+/).forEach(a => FILING_FORMS[a] = '10-Q');
+// Past submissions per company + form type (all fiscal years), keyed "CIK|form"
+const FILING_COUNTS = { '19617|10-K':14, '19617|10-Q':4, '320193|10-K':22, '320193|10-Q':9, '1018724|10-K':17, '1652044|10-K':12 };
+const FILING_WARN_AT = 10;   // amber notice at or above this many submissions
+const FILING_CAP = 20;       // red error (blocks submit) at or above this many
+
+/* =========================================================
+   Helpers
+   ========================================================= */
+const $  = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const fmtSize = b => (b / 1e6).toFixed(1) + ' MB';
+const citesIn = s => [...String(s).matchAll(/\[(\d+)\]/g)].map(m => +m[1]);
+const msgs = (errs, notes = []) => errs.map(m => `<p class="error">${m}</p>`).join('') + notes.map(m => `<p class="notice">${m}</p>`).join('');
+const SEC_RE = /^https?:\/\/(www\.)?sec\.gov\//i;
+
+/* =========================================================
+   State
+   ========================================================= */
+let uidCounter = 0;
+const blankDoc = (o = {}) => ({ uid: ++uidCounter, url:'', date:'', file:null, fileError:'', ...o });
+// Works for plain Archives links, the inline viewer (sec.gov/ix?doc=/Archives/...), and links with CIK=...
+const EDGAR_PATH_RE = /\/Archives\/edgar\/data\/0*(\d+)(?:\/(\d{18}|\d{10}-\d{2}-\d{6}))?/i;
+const CIK_PARAM_RE = /[?&]CIK=0*(\d+)/i;
+const PERIOD_RE = /\/[a-z0-9.]+[-_](\d{8})(?:x[^/]*)?\.htm/i;
+// 10-K if the report's period end (in the file name, e.g. jpm-20241231.htm) is within a week of the fiscal year-end
+function formFromPeriod(cik, ymd){
+  if (!ymd) return '';
+  const fye = COMPANIES[cik]?.[2] || '1231', y = +ymd.slice(0, 4);
+  const period = Date.UTC(y, +ymd.slice(4, 6) - 1, +ymd.slice(6, 8));
+  const near = [y - 1, y, y + 1].some(yy => Math.abs(period - Date.UTC(yy, +fye.slice(0, 2) - 1, +fye.slice(2))) <= 7 * 864e5);
+  return near ? '10-K' : '10-Q';
+}
+function edgarLookup(url){
+  if (!SEC_RE.test(url)) return { cik:'', form:'' };
+  const m = url.match(EDGAR_PATH_RE), cik = m?.[1] || url.match(CIK_PARAM_RE)?.[1] || '';
+  const acc = (m?.[2] || '').replace(/-/g, ''), period = url.match(PERIOD_RE)?.[1];
+  return { cik, form: (acc && FILING_FORMS[acc]) || (cik ? formFromPeriod(cik, period) : '') };
+}
+const initialState = () => { uidCounter = 0; return { category:null, docs:[], prompt:'', answer:'', facts:'' }; };
+let state = initialState();
+let showAll = false;            // set after a submit attempt: show every error
+const touched = new Set();      // fields the worker has left (blur)
+const docIndex = uid => state.docs.findIndex(d => d.uid === uid);
+const docByEl = el => state.docs.find(d => d.uid === +el.closest('.doc').dataset.uid);
+const docName = (d, i) => d.file ? d.file.name.replace(/\.pdf$/i, '') : `Document ${i + 1}`;
+
+/* =========================================================
+   Validation (errors only; shown in red under the field)
+   ========================================================= */
+function docCheck(d, all = showAll){
+  const url = d.url.trim(), errs = [], notes = [], bad = {};
+  const show = k => all || touched.has(`doc${d.uid}-${k}`);
+  if (d.fileError){ errs.push(d.fileError); bad.file = true; }
+  else if (!d.file && all){ errs.push('Upload the filing as a PDF.'); bad.file = true; }
+  if (!url && all){ errs.push('Enter the SEC filing URL.'); bad.url = true; }
+  if (url && !SEC_RE.test(url) && show('url')){ errs.push('Enter a valid link to a filing on sec.gov.'); bad.url = true; }
+  if (url && state.docs.some(o => o.url.trim() === url && docIndex(o.uid) < docIndex(d.uid))){ errs.push('This filing has already been added.'); bad.url = true; }
+  if (!d.date && all){ errs.push('Enter the filing date.'); bad.date = true; }
+  if (d.date && d.date < ELIGIBLE_FROM){ errs.push('Filing date must be on or after October 1, 2023.'); bad.date = true; }
+  const { cik, form } = edgarLookup(url);
+  const count = cik && form ? FILING_COUNTS[`${cik}|${form}`] || 0 : 0;
+  if (count >= FILING_CAP){ errs.push(`${form} filings from this company have reached their submission limit. Choose a different company or form type.`); bad.url = true; }
+  else if (count >= FILING_WARN_AT) notes.push(`${form} filings from this company have been submitted ${count} times. We recommend choosing a different filing for a higher chance of acceptance.`);
+  return { errs, notes, bad };
+}
+const isComplete = d => d.url.trim() && d.date && d.file && !d.fileError;
+function categoryErrors(all = showAll){
+  const n = state.docs.filter(isComplete).length, c = state.category;
+  if (!c) return all ? ['Select a category.'] : [];
+  if ((c === 'A' || c === 'B') && n > 1) return [`Category ${c} questions use a single document. Remove the extra documents or choose Category C.`];
+  if (c === 'C' && n < 2) return all ? ['Category C requires at least 2 documents.'] : [];
+  if (c === 'C' && n > MAX_DOCS_C) return ['Category C allows at most 40 documents.'];
+  return [];
+}
+const SUBJECTIVE = /\b(should|best|worst|better|worse|good|bad|opinion|think|believe|feel|recommend(?:ed)?|attractive|undervalued|overvalued|right now|worth (?:buying|investing))\b/i;
+function promptErrors(all = showAll){
+  const t = state.prompt.trim();
+  if (!t) return all ? ['Enter your prompt.'] : [];
+  if ((all || touched.has('prompt')) && SUBJECTIVE.test(t)) return ['Ask for factual information that can be verified in the documents, not an opinion.'];
+  return [];
+}
+const answerErrors = (all = showAll) => (!state.answer.trim() && all) ? ['Enter your answer.'] : [];
+function factsErrors(all = showAll){
+  const t = state.facts.trim();
+  if (!t) return all ? ['Enter your supporting facts.'] : [];
+  if (!(all || touched.has('facts'))) return [];
+  const errs = [], n = state.docs.length, cites = citesIn(t);
+  const bad = [...new Set(cites.filter(c => c < 1 || c > n))];
+  if (bad.length) errs.push(`${bad.map(b => '[' + b + ']').join(', ')} does not match a document.`);
+  const missing = state.docs.map((_, i) => i + 1).filter(k => !cites.includes(k));
+  if (missing.length) errs.push(`Cite every document at least once. Not cited: ${missing.map(k => '[' + k + ']').join(', ')}.`);
+  return errs;
+}
+function hasErrors(){
+  return !state.docs.length
+    || state.docs.some(d => docCheck(d, true).errs.length)
+    || categoryErrors(true).length || promptErrors(true).length || answerErrors(true).length || factsErrors(true).length;
+}
+
+/* =========================================================
+   Rendering
+   ========================================================= */
+function docHTML(d, i){
+  const { errs, notes, bad } = docCheck(d);
+  const file = d.file
+    ? `<div class="file-row"><span class="pdf-ico">PDF</span><span class="fname">${esc(d.file.name)}</span><span class="muted">${fmtSize(d.file.size)}</span><button type="button" class="link-btn" data-act="browse">Replace</button></div>`
+    : `<div class="dropzone ${bad.file ? 'invalid' : ''}" data-act="browse"><div>Drag a file here or click to browse</div><div class="hint">Accepted formats: PDF</div></div>`;
+  return `<div class="doc" id="doc-${d.uid}" data-uid="${d.uid}">
+    <div class="doc-head"><span class="doc-label">Document [${i + 1}]</span>${state.docs.length > 1 || d.url || d.file ? '<button type="button" class="link-btn subtle" data-act="remove">Remove</button>' : ''}</div>
+    <div class="row2">
+      <label class="fld"><span>SEC filing URL</span><input type="url" data-field="url" class="${bad.url ? 'invalid' : ''}" value="${esc(d.url)}"></label>
+      <label class="fld"><span>Filing date</span><input type="date" data-field="date" class="${bad.date ? 'invalid' : ''}" value="${esc(d.date)}"></label>
+    </div>
+    ${file}
+    <input type="file" accept="application/pdf,.pdf" class="file-input" hidden>
+    <div class="doc-msgs">${msgs(errs, notes)}</div>
+  </div>`;
+}
+function renderDocs(){
+  if (!state.docs.length) state.docs.push(blankDoc());
+  $('#doc-list').innerHTML = state.docs.map(docHTML).join('');
+  $('#add-doc').hidden = state.docs.length >= MAX_DOCS_C;
+}
+function refreshDocMsgs(){
+  state.docs.forEach(d => {
+    const el = $('#doc-' + d.uid); if (!el) return;
+    const { errs, notes, bad } = docCheck(d);
+    $('[data-field=url]', el).classList.toggle('invalid', !!bad.url);
+    $('[data-field=date]', el).classList.toggle('invalid', !!bad.date);
+    $('.dropzone', el)?.classList.toggle('invalid', !!bad.file);
+    $('.doc-msgs', el).innerHTML = msgs(errs, notes);
+  });
+}
+function renderCategory(){
+  $('#category-opts').innerHTML = CATEGORIES.map(c => {
+    const left = c.target - c.filled, full = left <= 0, sel = state.category === c.id;
+    const quota = full ? 'Full' : left <= FEW_LEFT ? `Only ${left} left` : '';
+    return `<label class="opt ${full ? 'disabled' : ''}" id="cat-${c.id}">
+      <input type="radio" name="category" value="${c.id}" ${sel ? 'checked' : ''} ${full ? 'disabled' : ''}>
+      <span>Category ${c.id}</span>
+      <span class="help" role="button" tabindex="0" aria-label="About Category ${c.id}" aria-expanded="false">?<span class="tip" role="tooltip">${esc(c.desc)}</span></span>
+      ${quota ? `<span class="quota">${quota}</span>` : ''}
+    </label>`;
+  }).join('');
+  renderCategoryMsgs();
+}
+const renderCategoryMsgs = () => { $('#category-msgs').innerHTML = msgs(categoryErrors()); };
+function renderCiteBar(){
+  const bar = $('#cite-bar');
+  const docs = state.docs.filter(d => d.url || d.file);
+  if (!docs.length){ bar.innerHTML = ''; bar.hidden = true; return; }
+  bar.hidden = false;
+  bar.innerHTML = 'Cite: ' + state.docs.map((d, i) =>
+    `<button type="button" class="cite-chip" data-n="${i + 1}" title="Insert [${i + 1}] at cursor"><b>[${i + 1}]</b>${esc(docName(d, i))}</button>`).join('');
+}
+const ERRORS = { prompt:promptErrors, answer:answerErrors, facts:factsErrors };
+function renderText(field){
+  const ta = $('#' + field);
+  if (ta.value !== state[field]) ta.value = state[field];
+  autosize(ta);
+  const errs = ERRORS[field]();
+  ta.classList.toggle('invalid', errs.length > 0);
+  $('#' + field + '-msgs').innerHTML = msgs(errs);
+}
+function autosize(ta){ ta.style.height = 'auto'; ta.style.height = Math.max(ta.scrollHeight + 2, 50) + 'px'; }
+function renderSubmitMsg(){ $('#submit-msg').hidden = !(showAll && hasErrors()); }
+function renderAll(){
+  renderDocs(); renderCategory();
+  ['prompt', 'answer', 'facts'].forEach(renderText);
+  renderCiteBar(); renderSubmitMsg();
+}
+function onDocsChanged(){ refreshDocMsgs(); renderCategoryMsgs(); renderCiteBar(); renderText('facts'); renderSubmitMsg(); }
+
+/* =========================================================
+   Interactions
+   ========================================================= */
+$('#category-opts').addEventListener('change', e => { state.category = e.target.value; renderCategoryMsgs(); renderSubmitMsg(); });
+// "?" popovers: open on click (or Enter/Space), close on outside click or Esc
+function toggleHelp(el){
+  const open = !el.classList.contains('show');
+  closeHelp();
+  if (open){ el.classList.add('show'); el.setAttribute('aria-expanded', 'true'); }
+}
+function closeHelp(){ $$('.help.show').forEach(h => { h.classList.remove('show'); h.setAttribute('aria-expanded', 'false'); }); }
+$('#category-opts').addEventListener('click', e => {
+  const help = e.target.closest('.help'); if (!help) return;
+  e.preventDefault();                       // don't select the radio
+  if (!e.target.closest('.tip')) toggleHelp(help);
+});
+$('#category-opts').addEventListener('keydown', e => {
+  const help = e.target.closest('.help');
+  if (help && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); toggleHelp(help); }
+});
+document.addEventListener('click', e => { if (!e.target.closest('.help')) closeHelp(); });
+$$('.card-head').forEach(h => h.addEventListener('click', () => h.parentElement.classList.toggle('collapsed')));
+
+$('#add-doc').addEventListener('click', () => {
+  state.docs.push(blankDoc()); renderDocs(); onDocsChanged();
+  $('#doc-' + state.docs.at(-1).uid).scrollIntoView({behavior:'smooth', block:'center'});
+});
+const docList = $('#doc-list');
+docList.addEventListener('input', e => {
+  const f = e.target.dataset.field; if (!f) return;
+  docByEl(e.target)[f] = e.target.value; onDocsChanged();
+});
+docList.addEventListener('focusout', e => {
+  const f = e.target.dataset.field; if (!f) return;
+  touched.add(`doc${docByEl(e.target).uid}-${f}`); refreshDocMsgs();
+});
+docList.addEventListener('change', e => { if (e.target.matches('.file-input')) setFile(docByEl(e.target), e.target.files[0]); });
+docList.addEventListener('click', e => {
+  const act = e.target.closest('[data-act]')?.dataset.act; if (!act) return;
+  const d = docByEl(e.target);
+  if (act === 'browse') $('.file-input', $('#doc-' + d.uid)).click();
+  if (act === 'remove') removeDoc(d);
+});
+docList.addEventListener('dragover', e => { const dz = e.target.closest('.dropzone'); if (dz){ e.preventDefault(); dz.classList.add('over'); } });
+docList.addEventListener('dragleave', e => e.target.closest('.dropzone')?.classList.remove('over'));
+docList.addEventListener('drop', e => { const dz = e.target.closest('.dropzone'); if (!dz) return; e.preventDefault(); setFile(docByEl(dz), e.dataTransfer.files[0]); });
+
+function setFile(d, file){
+  if (!d || !file) return;
+  if (file.type === 'application/pdf' || /\.pdf$/i.test(file.name)){ d.file = { name:file.name, size:file.size }; d.fileError = ''; }
+  else d.fileError = 'Upload the filing as a PDF.';
+  renderDocs(); onDocsChanged();
+}
+function removeDoc(d){
+  const k = docIndex(d.uid) + 1;
+  if (citesIn(state.facts + ' ' + state.answer).includes(k) && !confirm(`Document [${k}] is cited in your text. Remove it and its citations?`)) return;
+  const remap = s => s.replace(/\s?\[(\d+)\]/g, (m, n) => +n === k ? '' : (+n > k ? m.replace(n, String(+n - 1)) : m));
+  state.facts = remap(state.facts); state.answer = remap(state.answer);
+  state.docs.splice(k - 1, 1);
+  renderAll();
+}
+
+['prompt', 'answer', 'facts'].forEach(field => {
+  const ta = $('#' + field);
+  ta.addEventListener('input', () => { state[field] = ta.value; renderText(field); renderSubmitMsg(); });
+  ta.addEventListener('blur', () => { touched.add(field); renderText(field); });
+});
+
+// One-click citations: insert at the last caret position in the facts box
+const factsTA = $('#facts');
+let factsSel = null;
+['select', 'keyup', 'click', 'input'].forEach(ev => factsTA.addEventListener(ev, () => { factsSel = { start:factsTA.selectionStart, end:factsTA.selectionEnd }; }));
+$('#cite-bar').addEventListener('mousedown', e => { if (e.target.closest('.cite-chip')) e.preventDefault(); });
+$('#cite-bar').addEventListener('click', e => { const c = e.target.closest('.cite-chip'); if (c) insertCitation(+c.dataset.n); });
+function insertCitation(n){
+  const v = factsTA.value;
+  const { start, end } = factsSel || { start:v.length, end:v.length };
+  const before = v.slice(0, start);
+  const token = (before && !/[\s\[(\]]$/.test(before) ? ' ' : '') + `[${n}]`;
+  state.facts = before + token + v.slice(end);
+  const caret = start + token.length;
+  renderText('facts');
+  factsTA.focus(); factsTA.setSelectionRange(caret, caret);
+  factsSel = { start:caret, end:caret };
+  flashChip(n);
+}
+function flashChip(n){
+  const c = $(`.cite-chip[data-n="${n}"]`); if (!c) return;
+  c.classList.add('press'); setTimeout(() => $(`.cite-chip[data-n="${n}"]`)?.classList.remove('press'), 380);
+}
+
+/* Instructions panel: collapse, pop-out, resize */
+const ws = $('#workspace');
+$('#collapse-btn').addEventListener('click', () => ws.classList.add('left-collapsed'));
+$('#rail').addEventListener('click', () => ws.classList.remove('left-collapsed'));
+$('#popout-btn').addEventListener('click', () => {
+  const w = window.open('', 'instructions', 'width=760,height=900'); if (!w) return;
+  w.document.write(`<!doctype html><meta charset="utf-8"><title>Instructions</title><style>${$('#base-style').textContent}</style><body class="popout"><div class="instr"><div class="instr-body">${$('#instr-content').innerHTML}</div></div></body>`);
+  w.document.close();
+});
+$('#divider').addEventListener('mousedown', e => {
+  e.preventDefault();
+  const move = ev => ws.style.setProperty('--left', clamp(ev.clientX - ws.getBoundingClientRect().left - 20, 280, innerWidth - 500) + 'px');
+  const up = () => { removeEventListener('mousemove', move); removeEventListener('mouseup', up); };
+  addEventListener('mousemove', move); addEventListener('mouseup', up);
+});
+
+/* =========================================================
+   Collection progress slide-in
+   ========================================================= */
+const COPY_ICON = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>';
+const CARET = '<svg class="caret" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>';
+let coverageOpenId = null, covTab = 'A', covShowReached = false;
+function cellStatus([target, filled]){
+  if (filled >= target) return ['full', 'Target reached', 2];
+  if (filled / target < HIGH_PRIORITY) return ['high', 'High priority', 0];
+  if (filled / target >= ALMOST_FULL) return ['almost', 'Almost full', 1.5];
+  return ['open', 'Open', 1];
+}
+const pctOf = ([t, f]) => Math.min(100, Math.round(f / t * 100));
+const pctLabel = cell => SHOW_PERCENT ? `<span class="cov-pct">${pctOf(cell)}%</span>` : '';
+function companyHelp(ind){
+  return `<div class="cov-help">
+    <h4>Need help finding a company?</h4>
+    <p>Here are some companies to get you started. You may choose other companies within this industry.</p>
+    <div class="chips">${ind.companies.map(c => `<button class="chip" type="button" data-copy="${esc(c)}">${esc(c)} ${COPY_ICON}</button>`).join('')}</div>
+    <a class="edgar-btn" href="https://www.sec.gov/edgar/searchedgar/companysearch" target="_blank" rel="noopener">Find filings on SEC EDGAR
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
+    <details><summary>Advanced: search by SIC code</summary><ul>${ind.sic.map(([code, label]) =>
+      `<li><a href="https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&amp;SIC=${code}&amp;type=10-K&amp;owner=include&amp;count=40" target="_blank" rel="noopener">${code}</a> ${esc(label)}</li>`).join('')}</ul></details>
+  </div>`;
+}
+function renderCoverage(){
+  $('#cov-tabs').innerHTML = CATEGORIES.map(c =>
+    `<button class="cov-tab ${covTab === c.id ? 'active' : ''}" type="button" role="tab" aria-selected="${covTab === c.id}" data-tab="${c.id}">Category ${c.id}</button>`).join('');
+  const cat = CATEGORIES.find(c => c.id === covTab), catCell = [cat.target, cat.filled];
+  const rows = INDUSTRIES
+    .map(ind => ({ ind, cell: ind.cells[covTab], st: cellStatus(ind.cells[covTab]) }))
+    .filter(r => covShowReached || r.st[0] !== 'full')
+    .sort((a, b) => a.st[2] - b.st[2] || pctOf(a.cell) - pctOf(b.cell));
+  $('#coverage-list').innerHTML = `
+    <div class="cov-cat">
+      <div class="cov-cat-head"><span>Category ${cat.id} overall</span>${SHOW_PERCENT ? `<b>${pctOf(catCell)}%</b>` : ''}</div>
+      <div class="cov-bar big"><i class="cat" style="width:${pctOf(catCell)}%"></i></div>
+    </div>
+    <p class="cov-label">Industry opportunities</p>
+    ${rows.length ? rows.map(({ ind, cell, st:[cls, label] }) => `
+      <div class="cov ${coverageOpenId === ind.id ? 'expanded' : ''}" id="cov-${ind.id}">
+        <button class="cov-head" type="button" data-cov="${ind.id}" aria-expanded="${coverageOpenId === ind.id}">
+          <span class="cov-name">${esc(ind.name)}</span><span class="cov-status ${cls}">${label}</span>${CARET}
+        </button>
+        <div class="cov-row"><div class="cov-bar"><i class="${cls}" style="width:${pctOf(cell)}%"></i></div>${pctLabel(cell)}</div>
+        ${companyHelp(ind)}
+      </div>`).join('')
+      : `<p class="cov-empty">Every industry has reached its target for Category ${cat.id}.</p>`}`;
+  $('#cov-show-reached').checked = covShowReached;
+}
+function openCoverage(expandId = coverageOpenId, tab = covTab){
+  coverageOpenId = expandId; covTab = tab; renderCoverage();
+  $('#coverage').classList.add('open'); $('#backdrop').classList.add('open'); $('#coverage').setAttribute('aria-hidden', 'false');
+}
+function closeCoverage(){ $('#coverage').classList.remove('open'); $('#backdrop').classList.remove('open'); $('#coverage').setAttribute('aria-hidden', 'true'); }
+$('#coverage-btn').addEventListener('click', () => openCoverage());
+$('#coverage-close').addEventListener('click', closeCoverage);
+$('#backdrop').addEventListener('click', closeCoverage);
+$('#cov-tabs').addEventListener('click', e => { const t = e.target.closest('[data-tab]'); if (t){ covTab = t.dataset.tab; coverageOpenId = null; renderCoverage(); } });
+$('#cov-show-reached').addEventListener('change', e => { covShowReached = e.target.checked; renderCoverage(); });
+$('#coverage-list').addEventListener('click', e => {
+  const head = e.target.closest('[data-cov]');
+  if (head){ coverageOpenId = coverageOpenId === head.dataset.cov ? null : head.dataset.cov; renderCoverage(); }
+  const chip = e.target.closest('[data-copy]');
+  if (chip){
+    navigator.clipboard?.writeText(chip.dataset.copy);
+    const html = chip.innerHTML; chip.textContent = 'Copied';
+    setTimeout(() => { chip.innerHTML = html; }, 900);
+  }
+});
+
+/* =========================================================
+   Submit
+   ========================================================= */
+const submitCount = {};          // submissions made in this session, per category
+function nextSubmissionId(cat){
+  const before = INDUSTRIES.reduce((n, i) => n + i.cells[cat][1], 0) + (submitCount[cat] || 0);
+  return cat + String(before + 1).padStart(3, '0');
+}
+function buildPayload(id = nextSubmissionId(state.category)){
+  return {
+    submission_id: id,
+    collector_id: COLLECTOR_ID,
+    category: state.category,
+    prompt: state.prompt.trim(),
+    answer: state.answer.trim(),
+    supporting_facts: state.facts.trim(),
+    documents: state.docs.map((d, i) => {
+      const docId = `${id}-${i + 1}`, url = d.url.trim(), { cik, form } = edgarLookup(url), co = COMPANIES[cik];
+      return {
+        document_id: docId,
+        sec_url: url,
+        publish_date: d.date ? `${d.date}T00:00:00Z` : null,
+        pdf: `https://storage.example.com/financial-filing-qa/${id}/${docId}.pdf`,
+        cik: cik || null,
+        filing_type: form || null,
+        industry: co ? INDUSTRIES.find(x => x.id === co[1]).name : null,
+      };
+    }),
+  };
+}
+function downloadJSON(obj, name){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(obj, null, 2) + '\n'], { type:'application/json' }));
+  a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+let lastSubmission = null;
+function legacyCopy(text){
+  const ta = Object.assign(document.createElement('textarea'), { value:text });
+  document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+}
+function highlightJSON(obj){
+  return esc(JSON.stringify(obj, null, 2))
+    .replace(/(&quot;[^&]*?&quot;)(\s*:)/g, '<span class="k">$1</span>$2')
+    .replace(/(:\s*)(&quot;.*?&quot;)(,?)$/gm, '$1<span class="s">$2</span>$3')
+    .replace(/(:\s*|^\s+)(-?\d+(?:\.\d+)?|null|true|false)(,?)$/gm, '$1<span class="n">$2</span>$3');
+}
+const modal = $('#modal'), modalContent = $('#modal-content');
+function openModal(html){ modalContent.innerHTML = html; modal.classList.add('open'); modal.setAttribute('aria-hidden', 'false'); }
+function closeModal(){ modal.classList.remove('open'); modal.setAttribute('aria-hidden', 'true'); }
+modal.addEventListener('click', e => {
+  if (e.target === modal || e.target.closest('[data-close]')) closeModal();
+  if (e.target.closest('#confirm-submit')){
+    lastSubmission = buildPayload();
+    submitCount[state.category] = (submitCount[state.category] || 0) + 1;
+    openModal(`<h3>Task submitted</h3><p class="muted">Thank you. Your submission ${lastSubmission.submission_id} is now in review.</p>
+      <div class="modal-actions"><button class="btn" id="download-json">Download JSON</button><button class="btn primary" data-close>Done</button></div>`);
+  }
+  const copy = e.target.closest('#copy-json');
+  if (copy){
+    const text = JSON.stringify(buildPayload(), null, 2);
+    const done = () => { copy.textContent = 'Copied'; setTimeout(() => { copy.textContent = 'Copy'; }, 1200); };
+    if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, () => { legacyCopy(text); done(); });
+    else { legacyCopy(text); done(); }
+  }
+  if (e.target.closest('#download-json') && lastSubmission) downloadJSON(lastSubmission, `${lastSubmission.submission_id}.json`);
+});
+function trySubmit(){
+  showAll = true; renderAll();
+  if (hasErrors()){
+    const first = $('#form-pane .error, #form-pane .invalid');
+    first?.closest('.card')?.classList.remove('collapsed');
+    first?.scrollIntoView({behavior:'smooth', block:'center'});
+    return;
+  }
+  openReview();
+}
+function openReview(){
+  const p = buildPayload();
+  openModal(`<h3>Submit this task?</h3>
+    <p class="muted">Category ${p.category} · ${p.documents.length} document${p.documents.length > 1 ? 's' : ''}</p>
+    <div class="data-head"><span>Submission data</span><button type="button" class="link-btn" id="copy-json">Copy</button></div>
+    <pre class="json">${highlightJSON(p)}</pre>
+    <div class="modal-actions"><button class="btn" data-close>Cancel</button><button class="btn primary" id="confirm-submit">Submit</button></div>`);
+}
+$('#submit-btn').addEventListener('click', trySubmit);
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || tour.active) return;
+  closeModal(); closeCoverage(); closeHelp();
+});
+
+/* =========================================================
+   Guided walkthrough
+   ========================================================= */
+const SAMPLE = {
+  doc1Bad:  { url:'https://www.sec.gov/Archives/edgar/data/70858/000007085823000201/bac-20230630.htm', date:'2023-08-01', file:{ name:'BAC 10-Q Q2 2023.pdf', size:3120000 } },
+  doc1:     { url:'https://www.sec.gov/Archives/edgar/data/70858/000007085825000139/bac-20241231.htm', date:'2025-02-25', file:{ name:'BAC 10-K FY2024.pdf', size:5480000 } },
+  doc2Freq: { url:'https://www.sec.gov/Archives/edgar/data/19617/000001961725000270/jpm-20241231.htm', date:'2025-02-14', file:{ name:'JPM 10-K FY2024.pdf', size:7900000 } },
+  doc2:     { url:'https://www.sec.gov/Archives/edgar/data/831001/000083100125000043/c-20241231.htm', date:'2025-02-21', file:{ name:'C 10-K FY2024.pdf', size:6650000 } },
+  promptBad: 'Which bank is the better investment right now, Bank of America or Citigroup?',
+  prompt: 'Based on their fiscal year 2024 Form 10-K filings, which bank had the higher net income as a percentage of total revenue (net of interest expense): Bank of America or Citigroup? By how many percentage points do the two ratios differ?',
+  answer: 'Bank of America had the higher ratio. Its FY2024 net income was about 26.6% of total revenue (net of interest expense), compared with about 15.6% for Citigroup, a difference of roughly 11.0 percentage points.',
+  facts: [
+    'Bank of America reported FY2024 net income of $27,132 million [1].',
+    'Bank of America reported FY2024 total revenue, net of interest expense, of $101,887 million [1].',
+    "Bank of America's ratio is 27,132 / 101,887 = 26.6% [1].",
+    'Citigroup reported FY2024 net income of $12,682 million [2].',
+    'Citigroup reported FY2024 total revenues, net of interest expense, of $81,139 million [2].',
+    "Citigroup's ratio is 12,682 / 81,139 = 15.6% [2].",
+    'The difference is 26.6% − 15.6% = 11.0 percentage points [1][2].',
+  ].join('\n'),
+};
+
+const TOUR = [
+  { title:'Welcome to Financial Filing Q&A',
+    body:`<p>This walkthrough shows how to complete one task, from choosing a category to citing your supporting facts.</p><p>Use <kbd>←</kbd> <kbd>→</kbd> to move between steps.</p>` },
+  { target:'#instructions-panel', title:'Read the instructions',
+    body:`<p>Project requirements are listed here. You can open them in a separate window or collapse the panel.</p>` },
+  { target:'#coverage-btn', title:'Check collection progress',
+    body:`<p>Before choosing filings, open <b>Collection progress</b> to see where your submissions are most likely to be accepted.</p>` },
+  { target:'#coverage', after:() => openCoverage(null, 'A'), title:'Maximize your chances of acceptance',
+    body:`<p>Each category has its own industry targets. Submissions in <b>High priority</b> industries have the best chance of being accepted.</p>` },
+  { target:'#cov-fin', after:() => openCoverage('fin', 'C'), title:'Need help finding a company?',
+    body:`<p>This sample task is Category C, where Financial Services is still open.</p><p>Expand an industry to see suggested companies. Click a name to copy it, then search for its filings on SEC EDGAR.</p>` },
+  { target:'#sec-category', after:() => $('#cat-C .help')?.classList.add('show'), title:'Choose a category',
+    body:`<p>Click <b>?</b> to see what each category means.</p><p>Categories have limited spots. When one is almost full you'll see “Only N left,” and a full category can't be selected.</p>` },
+  { target:'#sec-category', apply:s => { s.category = 'C'; }, title:'Category C',
+    body:`<p>This sample question compares two banks, so it's Category C, which uses 2-40 documents. Categories A and B use a single document.</p>` },
+  { target:'#sec-docs', title:'Add your documents',
+    body:`<p>Each document has its own SEC filing URL, filing date, and PDF.</p>` },
+  { target:'#doc-1', apply:s => { Object.assign(s.docs[0], SAMPLE.doc1Bad); }, title:'Filing date check',
+    body:`<p>Filings must be dated on or after October 1, 2023. This 10-Q was filed on August 1, 2023, so it can't be used.</p>` },
+  { target:'#doc-1', apply:s => { Object.assign(s.docs[0], SAMPLE.doc1); }, title:'Use an eligible filing',
+    body:`<p>Bank of America's FY2024 10-K, filed in February 2025, meets the requirements.</p>` },
+  { target:'#doc-2', apply:s => { s.docs.push(blankDoc(SAMPLE.doc2Freq)); }, title:'Frequently used filings',
+    body:`<p>JPMorgan 10-Ks have already been submitted many times. You can still use one, but a different filing has a higher chance of acceptance.</p><p>Once a company's 10-Ks or 10-Qs reach their limit, they can no longer be submitted.</p>` },
+  { target:'#doc-2', apply:s => { Object.assign(s.docs[1], SAMPLE.doc2); }, title:'Choose a different filing',
+    body:`<p>Citigroup's FY2024 10-K isn't flagged. Each document is numbered, [1] and [2], so you can cite it later.</p>` },
+  { target:'#sec-prompt', type:'prompt', apply:s => { s.prompt = SAMPLE.promptBad; }, title:'Write your prompt',
+    body:`<p>Your question must ask for factual information that can be verified in the documents. This one asks for an opinion, so it's flagged.</p>` },
+  { target:'#sec-prompt', type:'prompt', apply:s => { s.prompt = SAMPLE.prompt; }, title:'Ask a factual question',
+    body:`<p>The revised question names the companies, the reporting period, and a metric that can be calculated from both 10-Ks.</p>` },
+  { target:'#sec-answer', type:'answer', apply:s => { s.answer = SAMPLE.answer; }, title:'Write your answer',
+    body:`<p>Answer the question directly, including units and the reporting period.</p>` },
+  { target:'#sec-facts', type:'facts', apply:s => { s.facts = SAMPLE.facts; }, title:'Cite with one click',
+    body:`<p>Click a document number to insert its citation at your cursor.</p><p>Include every figure and calculation an evaluator needs to check your answer without reading the filings.</p>` },
+  { target:'#submit-bar', title:'Submit',
+    body:`<p>When you submit, the platform checks that every document is cited. Any errors appear in red under the field.</p>` },
+  { target:'#modal .modal-card', after:() => openReview(), title:'Review and submit',
+    body:`<p>Before you submit, you can review the data your task produces. After you submit, you can download it as a JSON file.</p>` },
+  { title:'You’re ready to start',
+    body:`<ul><li>Choose a category and check Collection progress</li><li>Add each eligible document with its URL, date, and PDF</li><li>Ask a factual, verifiable question</li><li>Answer it and cite every supporting fact</li></ul>` },
+];
+
+const tour = { active:false, i:0, token:0, typing:false };
+const tourCard = $('#tour-card');
+
+function startTour(i = 0){ tour.active = true; $('#tour').hidden = false; goStep(i); requestAnimationFrame(tourFrame); }
+function endTour(){ tour.active = false; tour.token++; tour.typing = false; $('#tour').hidden = true; closeModal(); closeCoverage(); }
+async function goStep(i){
+  i = clamp(i, 0, TOUR.length - 1);
+  tour.i = i; const tok = ++tour.token; tour.typing = false;
+  closeModal(); closeCoverage();
+  // Rebuild state from scratch so Back/Next always land on the same screen
+  state = initialState(); state.docs.push(blankDoc());
+  showAll = false; touched.clear();
+  for (let k = 0; k < i; k++){ TOUR[k].apply?.(state); if (TOUR[k].type) touched.add(TOUR[k].type); }
+  const step = TOUR[i];
+  let from, to;
+  if (step.type){ from = state[step.type]; step.apply?.(state); to = state[step.type]; state[step.type] = from; touched.delete(step.type); }
+  else step.apply?.(state);
+  $$('.card').forEach(c => c.classList.remove('collapsed'));
+  renderAll(); renderTourCard();
+  const t = step.target && $(step.target);
+  if (t && $('#form-pane').contains(t)) t.scrollIntoView({ behavior:'smooth', block: t.getBoundingClientRect().height > innerHeight * 0.6 ? 'start' : 'center' });
+  step.after?.();
+  if (step.type){
+    await sleep(650); if (tok !== tour.token) return;
+    tour.typing = true;
+    await typeInto(step.type, from, to, tok);
+    if (tok !== tour.token) return;
+    tour.typing = false; touched.add(step.type); renderText(step.type);
+  }
+}
+async function typeInto(field, from, to, tok){
+  const set = v => { state[field] = v; renderText(field); const ta = $('#' + field); ta.scrollTop = ta.scrollHeight; };
+  let cur = from;
+  if (!to.startsWith(from)){
+    for (let len = from.length; len >= 0; len -= 3){ if (tok !== tour.token) return; set(from.slice(0, Math.max(0, len))); await sleep(6); }
+    cur = '';
+  }
+  let rest = to.slice(cur.length);
+  const delay = field === 'facts' ? 7 : 14;
+  while (rest.length){
+    if (tok !== tour.token) return;
+    const m = field === 'facts' && rest.match(/^\[(\d+)\]/);
+    if (m){ // simulate clicking the citation button
+      flashChip(+m[1]); await sleep(240); if (tok !== tour.token) return;
+      cur += m[0]; rest = rest.slice(m[0].length); set(cur); flashChip(+m[1]); await sleep(200);
+      continue;
+    }
+    cur += rest.slice(0, 2); rest = rest.slice(2); set(cur);
+    await sleep(delay);
+  }
+}
+function renderTourCard(){
+  const i = tour.i, N = TOUR.length, step = TOUR[i], last = i === N - 1;
+  tourCard.innerHTML = `
+    <button class="tour-x" data-t="exit" aria-label="Exit walkthrough">×</button>
+    <div class="tour-meta">${i + 1} of ${N}</div>
+    <div class="tour-bar"><i style="width:${(i + 1) / N * 100}%"></i></div>
+    <h3>${step.title}</h3><div class="tour-body">${step.body}</div>
+    <div class="tour-actions">
+      <span class="spacer"></span>
+      ${i > 0 ? `<button class="btn" data-t="back">Back</button>` : ''}
+      ${last ? `<button class="btn" data-t="restart">Restart</button>` : ''}
+      <button class="btn primary" data-t="${last ? 'exit' : 'next'}">${last ? 'Finish' : i === 0 ? 'Start' : 'Next'}</button>
+    </div>`;
+}
+tourCard.addEventListener('click', e => {
+  const t = e.target.closest('[data-t]')?.dataset.t;
+  if (t === 'next') goStep(tour.i + 1);
+  if (t === 'back') goStep(tour.i - 1);
+  if (t === 'restart') goStep(0);
+  if (t === 'exit') endTour();
+});
+document.addEventListener('keydown', e => {
+  if (!tour.active) return;
+  if (e.key === 'ArrowRight'){ e.preventDefault(); if (tour.i < TOUR.length - 1) goStep(tour.i + 1); }
+  if (e.key === 'ArrowLeft'){ e.preventDefault(); if (tour.i > 0) goStep(tour.i - 1); }
+  if (e.key === 'Escape') endTour();
+});
+function tourFrame(){ if (!tour.active) return; positionTour(); requestAnimationFrame(tourFrame); }
+function positionTour(){
+  const step = TOUR[tour.i], spot = $('#tour-spot'), shade = $('#tour-shade');
+  const vw = innerWidth, vh = innerHeight, cw = tourCard.offsetWidth, ch = tourCard.offsetHeight, pad = 8, gap = 18, m = 12;
+  const t = step.target && $(step.target);
+  if (!t || !t.getClientRects().length){
+    spot.style.opacity = 0; shade.classList.add('dim');
+    tourCard.style.left = (vw - cw) / 2 + 'px'; tourCard.style.top = Math.max(m, (vh - ch) / 2) + 'px';
+    return;
+  }
+  shade.classList.remove('dim'); spot.style.opacity = 1;
+  const r = t.getBoundingClientRect();
+  const top = clamp(r.top - pad, 4, vh - 4), left = clamp(r.left - pad, 4, vw - 4);
+  const bottom = clamp(r.bottom + pad, top, vh - 4), right = clamp(r.right + pad, left, vw - 4);
+  Object.assign(spot.style, { top:top + 'px', left:left + 'px', width:(right - left) + 'px', height:(bottom - top) + 'px' });
+  let x, y;
+  if (left - gap - cw >= m){ x = left - gap - cw; y = clamp(top, m, vh - ch - m); }
+  else if (right + gap + cw <= vw - m){ x = right + gap; y = clamp(top, m, vh - ch - m); }
+  else if (bottom + gap + ch <= vh - m){ y = bottom + gap; x = clamp(left, m, vw - cw - m); }
+  else if (top - gap - ch >= m){ y = top - gap - ch; x = clamp(left, m, vw - cw - m); }
+  else { x = vw - cw - m; y = vh - ch - m; }
+  tourCard.style.left = x + 'px'; tourCard.style.top = y + 'px';
+}
+$('#tour-btn').addEventListener('click', () => startTour(0));
+
+/* =========================================================
+   Init
+   ========================================================= */
+renderAll(); renderCoverage();
+if (location.hash === '#tour') startTour(0);
+</script>
+</body>
+</html>
